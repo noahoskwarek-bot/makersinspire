@@ -611,6 +611,10 @@ def permanent_jewelry(site):
       <h1 class="script pj-title">Permanent Jewelry <span class="pj-heart" aria-hidden="true">&#9825;</span></h1>
       <p class="eyebrow pj-eyebrow">Custom fit welded jewelry <span aria-hidden="true">&#9825;</span></p>
     </section>
+    <figure class="pj-hero">
+      <picture><source type="image/webp" srcset="/images/permanent-jewelry/chain-display-480.webp 480w, /images/permanent-jewelry/chain-display-800.webp 800w, /images/permanent-jewelry/chain-display-1254.webp 1254w" sizes="(min-width: 640px) 560px, calc(100vw - 36px)">
+        <img src="/images/permanent-jewelry/chain-display-800.jpg" srcset="/images/permanent-jewelry/chain-display-480.jpg 480w, /images/permanent-jewelry/chain-display-800.jpg 800w, /images/permanent-jewelry/chain-display-1254.jpg 1254w" sizes="(min-width: 640px) 560px, calc(100vw - 36px)" alt="Gold, silver and rose-tone chains hanging from a brass arch on a cream stone base, with a brushed brass plaque reading MI Makers Inspire, Permanent Jewelry, a lit candle and green leaves beside it" width="1254" height="1254" fetchpriority="high" decoding="async"></picture>
+    </figure>
     <div class="pj-layout">
       <div class="prose">
         <h2>What is permanent jewelry?</h2>
