@@ -66,6 +66,7 @@ Both forms are configured from `site.json`:
 - **`contact_email`**: Erika's address (provided by Noah). Used only by the mailto fallback above. **`show_contact_email`**: `false` (current) keeps it off every page; `true` shows it on the Contact page as a mailto link and under both forms as "Prefer email?". **`instagram`**: shown on the Contact page once set.
 
 ## Services
+Set `"show": false` on an entry to hide it everywhere (home, Services page, meta description) without deleting it. Stone setting is hidden this way for now; remove the line or set `true` to bring it back.
 Add entries to `services.json`. `status` is `"available"` or `"coming_soon"` (shows a "Coming soon" tag). `link` and `link_label` are optional (e.g. `/commissions/`).
 
 ## Logo, icons and share image

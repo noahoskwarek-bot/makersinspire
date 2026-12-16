@@ -31,7 +31,8 @@ def load(name):
 def load_all():
     site = load('site.json')
     pieces = [p for p in load('pieces.json')['pieces'] if p.get('show', True)]
-    services = load('services.json')['services']
+    # "show": false hides a service everywhere (home, Services page, meta) but keeps its entry for later.
+    services = [x for x in load('services.json')['services'] if x.get('show', True)]
     slugs = [p['slug'] for p in pieces]
     assert len(set(slugs)) == len(slugs), 'duplicate piece slugs in pieces.json'
     man = load_manifest()
@@ -216,7 +217,8 @@ def placeholder_svg(p, k, n):
 
 
 # ---------- page shell ----------
-NAV = [('/shop/', 'Shop'), ('/about/', 'Our Story'), ('/commissions/', 'Commissions'), ('/services/', 'Services'), ('/contact/', 'Contact')]
+NAV = [('/shop/', 'Shop'), ('/about/', 'Our Story'), ('/commissions/', 'Commissions'), ('/services/', 'Services'),
+       ('/permanent-jewelry/', 'Permanent Jewelry'), ('/contact/', 'Contact')]
 
 
 def logo_img(site, key, cls, height):
@@ -364,14 +366,21 @@ def price(p, site):
 
 def home(site, pieces, services):
     feat = [p for p in pieces if p.get('featured')][:3] or pieces[:3]
-    # What we make: the shop first (handmade jewelry, as on the booth banner), then every entry in services.json.
-    offer = [('Handmade jewelry', 'One-of-a-kind pieces in sterling silver and gold-filled, with gemstone beads and stones.', '/shop/', 'Shop the collection', False)]
-    offer += [(s['name'], s.get('summary', ''), s.get('link'), s.get('link_label') or 'Learn more', s['status'] == 'coming_soon') for s in services]
+    # What we make: the three offerings on the booth banner, Handmade jewelry / Permanent jewelry / Pop up markets.
+    # Custom commissions keeps its own "Made for your story" panel above and its place on the Services page.
+    pj = next((x for x in services if x['slug'] == 'permanent-jewelry'), None)
+    offer = [('Handmade jewelry', '<span class="jewel-icon offer-icon" aria-hidden="true"></span>',
+              'One-of-a-kind pieces in sterling silver and gold-filled, with gemstone beads and stones.', '/shop/', 'Shop the collection')]
+    if pj:
+        offer.append(('Permanent jewelry', '<span class="offer-heart" aria-hidden="true">&#9825;</span>',
+                      'Custom fit welded jewelry, offered at markets and pop-ups.', '/permanent-jewelry/', 'About permanent jewelry'))
+    offer.append(('Pop up markets', '<span class="offer-sprig" aria-hidden="true"></span>',
+                  'Find Makers Inspire at markets and pop-ups. Follow along to find out where we&rsquo;ll be next.',
+                  '/permanent-jewelry/#pop-up-markets' if pj else '/contact/', 'Markets and pop-ups' if pj else 'Get in touch'))
     svc = ''.join(
-        f'<li{" class=\"oak\"" if k == 1 else ""}>' + ('<span class="jewel-icon" aria-hidden="true"></span>' if k == 0 else '') + f'<h3>{e(n)}</h3>'
-        + ('<span class="soon">Coming soon</span>' if soon else f'<p>{e(sm)}</p>')
+        '<li' + (' class=\"oak\"' if k == 1 else '') + '>' + icon + f'<h3>{e(n)}</h3><p>{sm if sm.startswith("Find ") else e(sm)}</p>'
         + (f'<a class="more" href="{e(ln)}">{e(lb)}</a>' if ln else '') + '</li>'
-        for k, (n, sm, ln, lb, soon) in enumerate(offer))
+        for k, (n, icon, sm, ln, lb) in enumerate(offer))
     sign = logo_img(site, 'logo_stacked', 'sign-logo', 120)
     sign = sign.replace(f'alt="{e(site["name"])}"', 'alt=""') if sign else ''
     body = f'''    <section class="hero">
@@ -581,7 +590,54 @@ def services_page(site, services):
       <p class="lede">Ways to work together beyond the shop. More to come.</p>
     </section>
     <ul class="svc-list">{"".join(rows)}</ul>'''
-    return page(site, '/services/', 'Services', 'Jewelry services from Makers Inspire, including custom commissions. Stone setting coming soon.', body)
+    return page(site, '/services/', 'Services', services_desc(services), body)
+
+
+def join_names(names):
+    names = [n[0].lower() + n[1:] if n[:1].isupper() and not n.isupper() else n for n in names]
+    if len(names) <= 1:
+        return ''.join(names)
+    return ', '.join(names[:-1]) + ' and ' + names[-1]
+
+
+def services_desc(services):
+    names = [x['name'] for x in services]
+    return 'Jewelry services from Makers Inspire' + (f', including {join_names(names)}.' if names else '.')
+
+
+def permanent_jewelry(site):
+    maker = e(site.get('maker_name') or 'the maker')
+    body = f"""    <section class="page-head pj-head center">
+      <h1 class="script pj-title">Permanent Jewelry <span class="pj-heart" aria-hidden="true">&#9825;</span></h1>
+      <p class="eyebrow pj-eyebrow">Custom fit welded jewelry <span aria-hidden="true">&#9825;</span></p>
+    </section>
+    <figure class="pj-hero">
+      <picture><source type="image/webp" srcset="/images/permanent-jewelry/chain-display-480.webp 480w, /images/permanent-jewelry/chain-display-800.webp 800w, /images/permanent-jewelry/chain-display-1254.webp 1254w" sizes="(min-width: 640px) 560px, calc(100vw - 36px)">
+        <img src="/images/permanent-jewelry/chain-display-800.jpg" srcset="/images/permanent-jewelry/chain-display-480.jpg 480w, /images/permanent-jewelry/chain-display-800.jpg 800w, /images/permanent-jewelry/chain-display-1254.jpg 1254w" sizes="(min-width: 640px) 560px, calc(100vw - 36px)" alt="Gold, silver and rose-tone chains hanging from a brass arch on a cream stone base, with a brushed brass plaque reading MI Makers Inspire, Permanent Jewelry, a lit candle and green leaves beside it" width="1254" height="1254" fetchpriority="high" decoding="async"></picture>
+    </figure>
+    <div class="pj-layout">
+      <div class="prose">
+        <h2>What is permanent jewelry?</h2>
+        <p>Permanent jewelry is a chain that is custom fit and welded closed, so there is no clasp.</p>
+        <h2 class="pj-sub" id="pop-up-markets">At markets and pop-ups</h2>
+        <p>{maker} is introducing permanent jewelry at markets and pop-ups.</p>
+        <p>Follow along to find out where we&rsquo;ll be next, or <a href="/contact/">send a note</a> with any questions.</p>
+        <div class="actions"><a class="btn primary" href="/contact/">Ask about permanent jewelry</a><a class="btn" href="/services/">See all services</a></div>
+      </div>
+      <aside class="pj-banner" aria-label="Makers Inspire offerings">
+        <img class="pj-banner-logo" src="/brand/logo-stacked-black.svg" alt="" width="144" height="60" loading="lazy">
+        <ul class="pj-banner-list">
+          <li><a href="/shop/">Handmade jewelry</a></li>
+          <li><a href="/permanent-jewelry/" aria-current="page">Permanent jewelry</a></li>
+          <li><a href="#pop-up-markets">Pop up markets</a></li>
+        </ul>
+        <span class="offer-sprig" aria-hidden="true"></span>
+        <p class="pj-banner-note">Follow along to find out where we&rsquo;ll be next.</p>
+        <a class="more" href="/contact/">Get in touch</a>
+      </aside>
+    </div>"""
+    return page(site, '/permanent-jewelry/', 'Permanent Jewelry',
+                'Permanent jewelry from Makers Inspire: custom fit welded jewelry, a chain welded closed with no clasp, offered at markets and pop-ups.', body)
 
 
 def contact(site):
@@ -629,7 +685,7 @@ def not_found(site):
 
 
 def sitemap(site, pieces):
-    paths = ['/', '/shop/', '/about/', '/commissions/', '/services/', '/contact/'] + [f'/shop/{p["slug"]}/' for p in pieces]
+    paths = ['/', '/shop/', '/about/', '/commissions/', '/services/', '/permanent-jewelry/', '/contact/'] + [f'/shop/{p["slug"]}/' for p in pieces]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + ''.join(f'  <url><loc>{site["base_url"]}{x}</loc><lastmod>{BUILD_DATE}</lastmod></url>\n' for x in paths) + '</urlset>\n')
 
@@ -639,6 +695,7 @@ def outputs():
     files = {
         'index.html': home(site, pieces, services), 'shop/index.html': shop(site, pieces), 'about/index.html': about(site),
         'commissions/index.html': commissions(site), 'services/index.html': services_page(site, services),
+        'permanent-jewelry/index.html': permanent_jewelry(site),
         'contact/index.html': contact(site), 'thanks/index.html': thanks(site), '404.html': not_found(site), 'sitemap.xml': sitemap(site, pieces),
         'robots.txt': f'User-agent: *\nAllow: /\n\nSitemap: {site["base_url"]}/sitemap.xml\n',
         'assets/site.js': open(os.path.join(ROOT, 'src', 'site.js'), encoding='utf-8').read(),
