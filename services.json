@@ -1,5 +1,5 @@
 {
-  "_help": "Services section. Add entries any time, then run python3 build.py. status: \"available\" or \"coming_soon\". link is optional (e.g. /commissions/).",
+  "_help": "Services section. Add entries any time, then run python3 build.py. status: \"available\" or \"coming_soon\". link is optional (e.g. /commissions/). Set \"show\": false on an entry to hide it without deleting it (stone setting is hidden for now).",
   "services": [
     {
       "slug": "custom-commissions",
@@ -10,12 +10,21 @@
       "link_label": "Start a commission"
     },
     {
+      "slug": "permanent-jewelry",
+      "name": "Permanent jewelry",
+      "status": "available",
+      "summary": "Custom fit welded jewelry: a chain welded closed with no clasp, offered at markets and pop-ups.",
+      "link": "/permanent-jewelry/",
+      "link_label": "About permanent jewelry"
+    },
+    {
       "slug": "stone-setting",
       "name": "Stone setting",
       "status": "coming_soon",
       "summary": "Coming soon. Details to follow.",
       "link": null,
-      "link_label": null
+      "link_label": null,
+      "show": false
     }
   ]
 }
